@@ -1,0 +1,6 @@
+date,service,region,usage_amount,unit_cost,cost
+2026-12-01,EC2,us-east-1,10,0.50,5.00
+2026-12-01,S3,us-west-2,20,0.10,2.00
+2026-12-02,RDS,ap-south-1,5,1.50,7.50
+2026-12-02,EC2,us-east-1,8,0.50,4.00
+2026-12-03,Lambda,us-west-2,100,0.02,2.00
