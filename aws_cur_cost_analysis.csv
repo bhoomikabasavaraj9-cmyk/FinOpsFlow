@@ -1,0 +1,33 @@
+﻿Section,Column Name,Description / Why It Is Important
+Objective,,"To identify the important cost-related columns in the AWS Cost and Usage Report (CUR) dataset and understand how they help analyse cloud expenses, resource consumption, pricing, and cost optimization."
+Important Cost-Related Columns,line_item_unblended_cost,Identifies the unblended cost of AWS resource usage.
+Important Cost-Related Columns,line_item_blended_cost,Helps analyse blended costs across applicable accounts.
+Important Cost-Related Columns,line_item_net_unblended_cost,Identifies the net unblended cost after applicable discounts.
+Important Cost-Related Columns,pricing_rate,Shows the price charged per pricing unit.
+Important Cost-Related Columns,line_item_usage_amount,Shows the quantity of AWS resources consumed.
+Important Cost-Related Columns,line_item_usage_unit,"Identifies the usage measurement unit, such as Hrs or GB."
+Important Cost-Related Columns,product_servicecode,Identifies the AWS service responsible for the cost.
+Important Cost-Related Columns,product_region,Identifies the AWS region where the resource is used.
+Important Cost-Related Columns,line_item_type,"Identifies the billing entry type, such as Usage, Credit, Refund, Tax, or Discount."
+Important Cost-Related Columns,resource_tags_team,Identifies the team responsible for the resource and its costs.
+Important Cost-Related Columns,resource_tags_environment,"Identifies the environment, such as Development, Testing, or Production."
+Important Cost-Related Columns,line_item_currency_code,"Identifies the currency used for billing, such as USD."
+Explanation of Important Cost Fields - Cost Fields,Unblended Cost,Represents the cost calculated using the individual unblended usage rate.
+Explanation of Important Cost Fields - Cost Fields,Blended Cost,Represents the average cost rate across applicable accounts in consolidated billing.
+Explanation of Important Cost Fields - Cost Fields,Net Unblended Cost,Represents the unblended cost after applicable discounts.
+Explanation of Important Cost Fields - Usage Fields,Usage Amount,Represents the quantity of AWS resources consumed.
+Explanation of Important Cost Fields - Usage Fields,Usage Unit,"Specifies the measurement unit, such as hours (Hrs) or gigabytes (GB)."
+Explanation of Important Cost Fields - Usage Fields,Pricing Rate,Represents the price charged per pricing unit.
+Explanation of Important Cost Fields - Service and Resource Fields,Service Code,Helps identify which AWS service generated the cost.
+Explanation of Important Cost Fields - Service and Resource Fields,Region,Helps identify the geographical AWS region associated with the resource.
+Explanation of Important Cost Fields - Service and Resource Fields,Line Item Type,"Helps distinguish between usage charges, credits, refunds, taxes, and discounts."
+Explanation of Important Cost Fields - Resource Tag Fields,Team,Helps identify which team is responsible for cloud expenses.
+Explanation of Important Cost Fields - Resource Tag Fields,Environment,"Helps categorize expenses by development, testing, or production environments."
+Explanation of Important Cost Fields - Currency Field,Currency Code,Helps identify the currency in which the billing amount is recorded.
+Importance in Cloud Cost Analysis,1,Monitor total AWS cloud expenses.
+Importance in Cloud Cost Analysis,2,Analyse service-wise and region-wise costs.
+Importance in Cloud Cost Analysis,3,Track resource consumption and usage.
+Importance in Cloud Cost Analysis,4,"Identify discounts, credits, and refunds."
+Importance in Cloud Cost Analysis,5,Monitor expenses by team and environment.
+Importance in Cloud Cost Analysis,6,Support cloud cost optimization and budgeting.
+Conclusion,,"The important cost-related columns were successfully identified in the AWS CUR dataset. These fields provide useful information about AWS expenses, resource usage, pricing, services, regions, and resource ownership. They will help in building the FinOpsFlow project for cloud cost monitoring, analysis, and optimization."
