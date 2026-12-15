@@ -1,0 +1,23 @@
+Section,Field,Value
+Dataset Summary,Total Rows,1506
+Dataset Summary,Total Columns,28
+Dataset Summary,Unique Line Item IDs,1500
+Dataset Summary,Total Missing Cells,1099
+Dataset Summary,Exact Duplicate Records,6
+Missing Values,product_availability_zone,832
+Missing Values,line_item_resource_id,261
+Missing Values,line_item_description,1
+Missing Values,product_region,1
+Missing Values,line_item_usage_account_name,1
+Missing Values,resource_tags_team,1
+Missing Values,resource_tags_environment,1
+Missing Values,resource_tags_application,1
+Duplicate Values,li-000011,2
+Duplicate Values,li-000146,2
+Duplicate Values,li-000413,2
+Duplicate Values,li-000781,2
+Duplicate Values,li-001026,2
+Duplicate Values,li-001391,2
+Duplicate Verification,Repeated Line Item IDs,6
+Duplicate Verification,Verification Method,Compared all 28 columns; all 6 repeated IDs have identical full rows.
+Duplicate Verification,Duplicate Rows Count,6 extra rows beyond the first occurrence of each duplicated record.
