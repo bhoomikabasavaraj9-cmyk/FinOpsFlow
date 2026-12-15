@@ -1,0 +1,36 @@
+﻿Section,Column Name / Term,Description
+Objective,Purpose,"To understand the structure of the AWS Cost and Usage Report (CUR) dataset and identify the purpose of its billing, usage, pricing, resource, and cost-related columns."
+Billing Columns,bill_invoice_id,Identifies the invoice associated with the billing record.
+Billing Columns,bill_billing_period_start_date,Represents the starting date of the billing period.
+Billing Columns,bill_billing_period_end_date,Represents the ending date of the billing period.
+Line Item Columns,line_item_id,Uniquely identifies a billing line item.
+Line Item Columns,line_item_type,"Identifies the type of billing entry, such as Usage, Credit, Refund, Tax, Discount, SavingsPlanCoveredUsage, and RIFee."
+Line Item Columns,line_item_usage_start_date,Indicates when the resource usage started.
+Line Item Columns,line_item_usage_end_date,Indicates when the resource usage ended.
+Line Item Columns,line_item_usage_type,Describes the type of AWS resource usage.
+Line Item Columns,line_item_operation,Identifies the operation associated with the usage.
+Line Item Columns,line_item_description,Provides additional details about the billing entry.
+Product and Resource Columns,product_servicecode,"Identifies the AWS service, such as AmazonEC2 or AmazonCloudWatch."
+Product and Resource Columns,product_product_family,Represents the product category or family.
+Product and Resource Columns,product_region,Identifies the AWS region where the service is used.
+Product and Resource Columns,product_availability_zone,Identifies the availability zone associated with the resource.
+Product and Resource Columns,line_item_resource_id,Identifies the AWS resource associated with the billing entry.
+Product and Resource Columns,line_item_usage_account_id,Identifies the AWS account responsible for the usage.
+Product and Resource Columns,line_item_usage_account_name,Provides the name of the AWS usage account.
+Resource Tag Columns,resource_tags_team,Identifies the team responsible for the resource.
+Resource Tag Columns,resource_tags_environment,"Identifies the environment, such as Development, Testing, or Production."
+Resource Tag Columns,resource_tags_application,Identifies the application associated with the resource.
+Usage and Pricing Columns,line_item_usage_amount,Represents the quantity of resource usage.
+Usage and Pricing Columns,line_item_usage_unit,"Specifies the unit of usage, such as Hrs or GB."
+Usage and Pricing Columns,pricing_unit,Specifies the unit used for pricing calculations.
+Usage and Pricing Columns,pricing_rate,Represents the price per pricing unit.
+Cost-Related Columns,line_item_unblended_cost,Represents the cost calculated using the individual unblended rate.
+Cost-Related Columns,line_item_blended_cost,Represents the cost calculated using the blended rate across applicable consolidated billing usage.
+Cost-Related Columns,line_item_net_unblended_cost,Represents the unblended cost after applicable discounts.
+Currency Column,line_item_currency_code,"Identifies the currency used for billing, such as USD."
+Important Billing Terms,Unblended Cost,The cost calculated using the individual usage rate for an AWS service.
+Important Billing Terms,Blended Cost,The average cost rate across applicable accounts in consolidated billing.
+Important Billing Terms,Net Unblended Cost,The unblended cost after applicable discounts.
+Important Billing Terms,Usage Amount,The quantity of AWS resources consumed during a billing period.
+Important Billing Terms,Pricing Rate,The price charged per pricing unit.
+Conclusion,Summary,"The AWS CUR dataset contains 28 columns covering billing information, line item details, product information, resource tags, usage, pricing, costs, and currency. Understanding these columns helps analyse AWS cloud expenses, monitor resource usage, identify service-wise costs, and support cloud cost optimization in the FinOpsFlow project."
