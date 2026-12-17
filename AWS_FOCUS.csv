@@ -1,0 +1,44 @@
+﻿FOCUS_Column,FOCUS_Category,FOCUS_Data_Type,FOCUS_Feature_Level,AWS_CUR_Source_Column_or_Value,Mapping_Transformation_and_Validation
+AvailabilityZone,Dimension,String,Recommended,product/availability_zone,Direct when populated; otherwise null.
+BilledCost,Metric,Decimal,Mandatory,line_item/unblended_cost; discount and tax adjustment fields as applicable,"Do not assume UnblendedCost alone equals invoice BilledCost; reconcile to invoice and define treatment of credits, refunds, taxes, and discounts."
+BillingAccountId,Dimension,String,Mandatory,bill/payer_account_id,Use payer account ID as billing account; verify organization/account context.
+BillingAccountName,Dimension,String,Mandatory,No guaranteed CUR source column,Resolve from AWS account metadata or a controlled account-name lookup; do not invent.
+BillingCurrency,Dimension,String,Mandatory,line_item/currency_code,Normalize to ISO 4217 currency code and validate.
+BillingPeriodEnd,Dimension,Date/Time,Mandatory,bill/billing_period_end_date,Convert to FOCUS Date/Time representation; validate period boundary and timezone.
+BillingPeriodStart,Dimension,Date/Time,Mandatory,bill/billing_period_start_date,Convert to FOCUS Date/Time representation; validate period boundary and timezone.
+ChargeCategory,Dimension,String,Mandatory,line_item/line_item_type,Map AWS line item types to the FOCUS allowed ChargeCategory values; mapping requires rules.
+ChargeClass,Dimension,String,Mandatory,line_item/line_item_type; discount and credit fields,Derive using FOCUS definitions and AWS charge semantics; do not copy line_item_type directly.
+ChargeDescription,Dimension,String,Mandatory,line_item/line_item_description,Use description; validate non-null and preserve meaningful detail.
+ChargeFrequency,Dimension,String,Recommended,No single guaranteed CUR source column,Derive only when billing frequency is evidenced by source/contract data; otherwise null.
+ChargePeriodEnd,Dimension,Date/Time,Mandatory,line_item/usage_end_date,UTC timestamp; end is exclusive in AWS CUR. Validate conversion.
+ChargePeriodStart,Dimension,Date/Time,Mandatory,line_item/usage_start_date,UTC timestamp; start is inclusive in AWS CUR. Validate conversion.
+CommitmentDiscountCategory,Dimension,String,Conditional,reservation/*; savings_plan/*,Populate only for applicable commitment-discount charges; map to FOCUS values.
+CommitmentDiscountId,Dimension,String,Conditional,reservation/reservation_a_r_n; savings_plan/savings_plan_a_r_n,Use applicable reservation or Savings Plans identifier; validate semantics.
+CommitmentDiscountName,Dimension,String,Conditional,No guaranteed CUR source column,Requires a verified reservation/Savings Plans name lookup; otherwise null.
+CommitmentDiscountStatus,Dimension,String,Conditional,reservation/*; savings_plan/*,Derive only when source fields establish the FOCUS status; validate allowed values.
+CommitmentDiscountType,Dimension,String,Conditional,reservation/*; savings_plan/*,Map applicable AWS commitment type to FOCUS values.
+ConsumedQuantity,Metric,Decimal,Conditional,line_item/usage_amount,Use only when a meaningful consumed quantity exists; validate numeric value and unit.
+ConsumedUnit,Metric,String,Conditional,pricing/unit; product/usage_type,Resolve the actual consumption unit; validate against quantity semantics.
+ContractedCost,Metric,Decimal,Mandatory,No universally equivalent single CUR column,Calculate from applicable contracted pricing and usage; document discount/commitment treatment and reconcile.
+ContractedUnitPrice,Metric,Decimal,Conditional,pricing/public_on_demand_rate; pricing/ public_on_demand_cost (where available),Not automatically contracted price; use verified contract pricing source and calculation.
+EffectiveCost,Metric,Decimal,Mandatory,reservation/effective_cost; savings_plan/savings_plan_effective_cost; line_item/net_unblended_cost (where available),Allocate amortized commitment costs and applicable discounts per FOCUS definitions; avoid double counting.
+InvoiceIssuer,Dimension,String,Mandatory,bill/billing_entity; bill/invoicing_entity (if available),Map verified AWS billing entity/invoice issuer to the FOCUS value; validate.
+ListCost,Metric,Decimal,Mandatory,pricing/public_on_demand_cost; derived from list unit price × pricing quantity where valid,"Validate pricing basis, units, and applicable usage; do not substitute unblended cost without justification."
+ListUnitPrice,Metric,Decimal,Conditional,pricing/public_on_demand_rate,Use only when it represents the applicable list unit price; validate unit and currency.
+PricingCategory,Dimension,String,Conditional,pricing/term; line_item/line_item_type; product/*,Derive using FOCUS allowed values and documented AWS pricing rules.
+PricingQuantity,Metric,Decimal,Mandatory,line_item/usage_amount or pricing/public_on_demand_cost basis quantity,Select quantity consistent with the price basis; validate unit and pricing semantics.
+PricingUnit,Dimension,String,Mandatory,pricing/unit; line_item/usage_type,Map to the unit used for pricing; validate consistency with PricingQuantity.
+Provider,Dimension,String,Mandatory,Constant: AWS,Set constant AWS.
+Publisher,Dimension,String,Mandatory,product/publisher; fallback requires verification,Use verified publisher value; do not assume Provider and Publisher are interchangeable.
+RegionId,Dimension,String,Conditional,product/region_code; product/region,Use canonical AWS region identifier where available; validate.
+RegionName,Dimension,String,Conditional,product/region,Map to region display name; validate against RegionId.
+ResourceId,Dimension,String,Conditional,line_item/resource_id,May be blank for non-resource charges; preserve nulls where unavailable.
+ResourceName,Dimension,String,Conditional,resource_tags/* or resource metadata lookup,Requires a verified resource-name source; tags are not automatically resource names.
+ResourceType,Dimension,String,Conditional,product/product_family; product/instance_type; resource metadata lookup,Derive only with a documented resource-type mapping; product family is not always resource type.
+ServiceCategory,Dimension,String,Mandatory,product/product_family; product/servicecode,Map AWS services into FOCUS ServiceCategory taxonomy; maintain a controlled mapping table.
+ServiceName,Dimension,String,Mandatory,product/servicecode; product/product_name,Normalize to a consistent service name; document chosen source and mapping.
+SkuId,Dimension,String,Conditional,product/sku,Map when present; verify identifier semantics.
+SkuPriceId,Dimension,String,Conditional,pricing/rate_code; pricing/price_id (if present),Map only when the AWS export contains a matching price identifier; verify.
+SubAccountId,Dimension,String,Conditional,line_item/usage_account_id,"For AWS Organizations, map usage account to sub-account; verify account hierarchy."
+SubAccountName,Dimension,String,Conditional,No guaranteed CUR source column,Resolve from AWS Organizations/account metadata; otherwise null.
+Tags,Dimension,JSON,Conditional,resource_tags/*,Serialize applicable tags as valid JSON; preserve key/value types and handle missing tags per FOCUS rules.
