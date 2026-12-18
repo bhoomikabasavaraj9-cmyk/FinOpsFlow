@@ -1,4 +1,4 @@
-﻿FOCUS_Column,FOCUS_Category,FOCUS_Data_Type,FOCUS_Feature_Level,AWS_CUR_Source_Column_or_Value,Mapping_Transformation_and_Validation
+FOCUS_Column,FOCUS_Category,FOCUS_Data_Type,FOCUS_Feature_Level,AWS_CUR_Source_Column_or_Value,Mapping_Transformation_and_Validation
 AvailabilityZone,Dimension,String,Recommended,product/availability_zone,Direct when populated; otherwise null.
 BilledCost,Metric,Decimal,Mandatory,line_item/unblended_cost; discount and tax adjustment fields as applicable,"Do not assume UnblendedCost alone equals invoice BilledCost; reconcile to invoice and define treatment of credits, refunds, taxes, and discounts."
 BillingAccountId,Dimension,String,Mandatory,bill/payer_account_id,Use payer account ID as billing account; verify organization/account context.
