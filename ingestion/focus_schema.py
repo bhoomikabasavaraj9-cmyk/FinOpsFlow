@@ -1,4 +1,4 @@
-
+import pandas as pd
 """
 FOCUS 1.0 common schema definition for FinOpsFlow.
 
@@ -73,17 +73,106 @@ RECOMMENDED_COLUMNS = [
 ]
 
 
+
 def validate_focus_schema(df):
     """
-    Validate whether a DataFrame contains all mandatory FOCUS 1.0 columns.
+    Validate a DataFrame against the FOCUS 1.0 common schema.
+
+    Checks:
+    1. Duplicate column names.
+    2. Missing mandatory columns.
+    3. Missing values in mandatory columns.
+    4. Unexpected columns.
+    5. Numeric and date/time data types.
     """
 
-    actual_columns = set(df.columns)
+    errors = []
+
+    # 1. Check duplicate column names
+    duplicate_columns = df.columns[df.columns.duplicated()].tolist()
+
+    if duplicate_columns:
+        errors.append(f"Duplicate columns: {duplicate_columns}")
+
+    # 2. Check missing mandatory columns
     missing_columns = [
-        column
-        for column in MANDATORY_COLUMNS
-        if column not in actual_columns
+        column for column in MANDATORY_COLUMNS
+        if column not in df.columns
     ]
+
+    if missing_columns:
+        errors.append(f"Missing mandatory columns: {missing_columns}")
+
+    # 3. Check unexpected columns
+    unexpected_columns = [
+        column for column in df.columns
+        if column not in FOCUS_COLUMNS
+    ]
+
+    if unexpected_columns:
+        errors.append(f"Unexpected columns: {unexpected_columns}")
+
+        # 4. Validate missing values in mandatory columns
+    # ChargeClass is mandatory but allows nulls when not applicable.
+    for column in MANDATORY_COLUMNS:
+        if column in df.columns:
+            if column == "ChargeClass":
+                continue
+
+            missing_count = df[column].isna().sum()
+
+            if missing_count > 0:
+                errors.append(
+                    f"{column}: {missing_count} missing values"
+                )
+
+    # 5. Validate numeric and date/time columns
+    for column in df.columns:
+        if column not in FOCUS_COLUMNS:
+            continue
+
+        data_type = FOCUS_COLUMNS[column]["data_type"]
+
+        if data_type == "Decimal":
+            invalid_mask = (
+                df[column].notna()
+                & pd.to_numeric(df[column], errors="coerce").isna()
+            )
+
+            invalid_count = invalid_mask.sum()
+
+            if invalid_count > 0:
+                errors.append(
+                    f"{column}: {invalid_count} invalid numeric values"
+                )
+
+        elif data_type == "Date/Time":
+            invalid_mask = (
+                df[column].notna()
+                & pd.to_datetime(df[column], errors="coerce").isna()
+            )
+
+            invalid_count = invalid_mask.sum()
+
+            if invalid_count > 0:
+                errors.append(
+                    f"{column}: {invalid_count} invalid date/time values"
+                )
+
+    # 6. Print validation results
+    if errors:
+        print("\nFOCUS schema validation FAILED.")
+
+        for error in errors:
+            print("-", error)
+
+        return False
+
+    print("\nFOCUS schema validation PASSED.")
+    print("All present columns follow the defined FOCUS schema.")
+    print("Mandatory columns are present and contain no missing values.")
+
+    return True
 
     if missing_columns:
         print("FOCUS schema validation FAILED.")
