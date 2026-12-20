@@ -2,7 +2,11 @@
 import json
 import pandas as pd
 
-from ingestion.focus_schema import FOCUS_COLUMNS, validate_focus_schema
+from ingestion.focus_schema import (
+    FOCUS_COLUMNS,
+    validate_focus_schema,
+    standardize_focus_dtypes,
+)
 
 
 INPUT_FILE = "data/processed/azure_billing.parquet"
@@ -230,15 +234,9 @@ def transform_azure_to_focus(df):
     # 14. Preserve common FOCUS schema column order
     focus = focus[list(FOCUS_COLUMNS.keys())]
 
-    # Convert String fields according to the common schema.
-    string_columns = [
-        column
-        for column, details in FOCUS_COLUMNS.items()
-        if details["data_type"] == "String"
-    ]
-
-    for column in string_columns:
-        focus[column] = focus[column].astype("string")
+    
+    # Standardize data types using the common FOCUS schema.
+    focus = standardize_focus_dtypes(focus)
 
     return focus
 

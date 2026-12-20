@@ -1,9 +1,10 @@
 import pandas as pd
+
 """
 FOCUS 1.0 common schema definition for FinOpsFlow.
 
 Defines the standard FOCUS columns, their categories,
-feature levels, and expected data types.
+feature levels, expected data types, and validation rules.
 """
 
 FOCUS_VERSION = "1.0"
@@ -73,6 +74,27 @@ RECOMMENDED_COLUMNS = [
 ]
 
 
+def standardize_focus_dtypes(df):
+    """
+    Standardize FOCUS String columns using pandas nullable string dtype.
+
+    This ensures AWS and Azure normalized outputs use consistent
+    string data types before validation and Parquet export.
+    """
+
+    df = df.copy()
+
+    string_columns = [
+        column
+        for column, details in FOCUS_COLUMNS.items()
+        if details["data_type"] == "String" and column in df.columns
+    ]
+
+    for column in string_columns:
+        df[column] = df[column].astype("string")
+
+    return df
+
 
 def validate_focus_schema(df):
     """
@@ -83,7 +105,8 @@ def validate_focus_schema(df):
     2. Missing mandatory columns.
     3. Missing values in mandatory columns.
     4. Unexpected columns.
-    5. Numeric and date/time data types.
+    5. Numeric and date/time values.
+    6. Consistent pandas string data types.
     """
 
     errors = []
@@ -96,7 +119,8 @@ def validate_focus_schema(df):
 
     # 2. Check missing mandatory columns
     missing_columns = [
-        column for column in MANDATORY_COLUMNS
+        column
+        for column in MANDATORY_COLUMNS
         if column not in df.columns
     ]
 
@@ -105,15 +129,16 @@ def validate_focus_schema(df):
 
     # 3. Check unexpected columns
     unexpected_columns = [
-        column for column in df.columns
+        column
+        for column in df.columns
         if column not in FOCUS_COLUMNS
     ]
 
     if unexpected_columns:
         errors.append(f"Unexpected columns: {unexpected_columns}")
 
-        # 4. Validate missing values in mandatory columns
-    # ChargeClass is mandatory but allows nulls when not applicable.
+    # 4. Validate missing values in mandatory columns
+    # ChargeClass is mandatory but may be null when not applicable.
     for column in MANDATORY_COLUMNS:
         if column in df.columns:
             if column == "ChargeClass":
@@ -126,7 +151,7 @@ def validate_focus_schema(df):
                     f"{column}: {missing_count} missing values"
                 )
 
-    # 5. Validate numeric and date/time columns
+    # 5. Validate numeric, date/time, and string data types
     for column in df.columns:
         if column not in FOCUS_COLUMNS:
             continue
@@ -159,6 +184,13 @@ def validate_focus_schema(df):
                     f"{column}: {invalid_count} invalid date/time values"
                 )
 
+        elif data_type == "String":
+            if not isinstance(df[column].dtype, pd.StringDtype):
+                errors.append(
+                    f"{column}: expected pandas string dtype, "
+                    f"found {df[column].dtype}"
+                )
+
     # 6. Print validation results
     if errors:
         print("\nFOCUS schema validation FAILED.")
@@ -171,15 +203,6 @@ def validate_focus_schema(df):
     print("\nFOCUS schema validation PASSED.")
     print("All present columns follow the defined FOCUS schema.")
     print("Mandatory columns are present and contain no missing values.")
-
-    return True
-
-    if missing_columns:
-        print("FOCUS schema validation FAILED.")
-        print("Missing mandatory columns:", missing_columns)
-        return False
-
-    print("FOCUS schema validation PASSED.")
-    print("All mandatory FOCUS columns are present.")
+    print("String columns use consistent pandas string data types.")
 
     return True

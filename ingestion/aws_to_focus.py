@@ -7,8 +7,8 @@ import pandas as pd
 from ingestion.focus_schema import (
     FOCUS_COLUMNS,
     validate_focus_schema,
+    standardize_focus_dtypes,
 )
-
 
 INPUT_FILE = Path("data/processed/aws_billing.parquet")
 OUTPUT_FILE = Path("data/processed/aws_focus.parquet")
@@ -325,6 +325,7 @@ def create_aws_focus():
     # --------------------------------------------------
 
     focus = focus[list(FOCUS_COLUMNS.keys())]
+    focus = standardize_focus_dtypes(focus)
 
     # --------------------------------------------------
     # 14. Validation and output
