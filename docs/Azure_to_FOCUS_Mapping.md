@@ -282,3 +282,55 @@ The Azure-to-FOCUS transformation has been implemented and tested successfully.
 All 135,253 Azure billing records are preserved in the generated 43-column FOCUS output. Direct mappings, derived pricing fields, charge categories, and commitment information have been implemented and checked.
 
 The normalized Azure Parquet dataset is ready for integration testing with the common FinOpsFlow FOCUS schema, subject to the documented EffectiveCost and other source-data limitations.
+
+## 11. Source Metadata and Duplicate Record Investigation
+
+### Azure AdditionalInfo metadata
+
+The Azure source dataset contains an `AdditionalInfo` field with structured JSON metadata. It includes information such as:
+
+- SourceEventId
+- AmlWorkspaceId
+- SourceResourceProvider
+- ConfigType
+- NodeType
+- UsageType
+- PoolName
+
+These fields provide additional context about Azure billing events and resources. They are not currently mapped to separate columns in the common 43-column FOCUS schema.
+
+### Source event identifier analysis
+
+The `SourceEventId` field was extracted from `AdditionalInfo` for investigation.
+
+| Measurement | Result |
+|---|---:|
+| Rows containing SourceEventId | 22,788 |
+| Unique SourceEventIds | 7,596 |
+| Repeated SourceEventIds | 15,192 |
+| Duplicate FOCUS groups with different SourceEventIds | 1,854 |
+| Duplicate FOCUS groups containing missing SourceEventIds | 654 |
+
+The investigation identified that multiple source records can have identical values across all 43 FOCUS columns while containing different SourceEventIds in their original Azure metadata.
+
+This indicates that some source-level distinctions are not represented in the current standardized output.
+
+### Duplicate record findings
+
+The cleaned Azure billing dataset contains 135,253 records with no exact duplicate source rows.
+
+After FOCUS transformation, 18,246 rows belong to exact duplicate groups. These groups occur because some source metadata fields, particularly AdditionalInfo, are not represented in the current common schema.
+
+The presence of identical FOCUS records does not establish that the original billing events are duplicates.
+
+**No records are removed during transformation or integration.** All source records are retained to avoid losing potentially distinct billing information.
+
+### Mapping limitation and future improvement
+
+The current common FOCUS schema contains 43 columns and does not provide a dedicated Azure source event identifier field.
+
+SourceEventId is therefore not currently represented in the normalized FOCUS output. It is also not added to the Tags field because it represents billing event metadata rather than a resource tag.
+
+A future improvement could preserve source event identifiers through a separate provider-specific traceability dataset or an explicitly supported source-record identifier mechanism.
+
+Any future change must preserve compatibility with the common FOCUS schema and avoid treating repeated SourceEventIds as proof of duplicate billing records.
