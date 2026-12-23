@@ -45,3 +45,14 @@ The validation script can be executed using:
 The combined AWS and Azure dataset passed all implemented validation checks. The dataset contains 136,753 records and 43 FOCUS columns, with consistent column order and data types across both cloud providers.
 
 The validation script provides an independent verification step after combining the provider-specific FOCUS datasets.
+
+### Billing Date Coverage Limitation
+
+The combined FOCUS dataset contains billing records from two separate periods:
+
+- **AWS:** November 1–30, 2026 (30 distinct billing dates).
+- **Azure:** June 1–19, 2024 (19 distinct billing dates).
+
+The dataset does not provide continuous billing history across these periods. Therefore, monthly cost comparisons should be interpreted carefully. Missing months must not be treated as months with zero cloud spending.
+
+Daily and monthly cost analysis will use only the billing dates available in the source data. This limitation should be considered when interpreting trends and comparing cloud providers.
