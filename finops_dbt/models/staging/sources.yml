@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: finops
+    description: Combined AWS and Azure FOCUS billing data
+    schema: main
+    tables:
+      - name: combined_focus
+        description: Unified FOCUS 1.0 billing records
+
+models:
+  - name: stg_combined_focus
+    description: Standardized AWS and Azure FOCUS billing records
+    columns:
+      - name: Provider
+        description: Cloud service provider
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AWS', 'Azure']
+
+      - name: BillingCurrency
+        data_tests:
+          - not_null
+
+      - name: BilledCost
+        data_tests:
+          - not_null
+
+      - name: ChargePeriodStart
+        data_tests:
+          - not_null
