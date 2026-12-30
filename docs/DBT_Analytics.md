@@ -177,3 +177,57 @@ Results:
 - Flagged daily cost: USD 3,104.17
 
 The detected value is unusually high compared with the available 30-day dataset. This is an analytical anomaly flag, not proof of an actual cloud incident. A longer billing history would provide a stronger baseline.
+
+## Daily Unit Economics and Premium User Allocation
+
+### Application Usage Data
+
+Synthetic application usage data was generated for November 2026.
+
+The dataset includes:
+- Daily Active Users (DAU)
+- Premium Users
+- Free Users
+- API Requests
+
+For this implementation, premium users are assumed to represent
+30% of daily active users. The remaining 70% are classified as
+free users.
+
+This is a modelling assumption, not actual customer segmentation.
+
+### dbt Models
+
+- `stg_application_usage`: Stages daily application usage data.
+- `fct_daily_unit_economics`: Combines AWS daily cloud costs
+  with application usage and calculates unit economics.
+
+### Cost Allocation
+
+AWS daily cloud costs are allocated proportionally based on
+the number of premium and free users.
+
+Premium Allocated Cost =
+Total Cloud Cost × Premium Users / Daily Active Users
+
+Free Allocated Cost =
+Total Cloud Cost - Premium Allocated Cost
+
+### Unit Economics Metrics
+
+- Cost Per Premium User
+- Cost Per Free User
+- Cost Per API Request
+
+Since the current allocation is proportional to user counts,
+the per-user cost for premium and free users is equal.
+Actual segment-level resource consumption is not yet measured.
+
+### Validation Results
+
+- Unit economics model: 30 daily records.
+- Total AWS cloud cost: $12,697.46.
+- Total allocated cost: $12,697.46.
+- Allocation difference: $0.00.
+- dbt data tests: 19 passed.
+- Failed tests: 0.
