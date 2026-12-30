@@ -1,12 +1,16 @@
+
 version: 2
 
 sources:
   - name: finops
-    description: Combined AWS and Azure FOCUS billing data
+    description: FinOpsFlow billing and application usage data
     schema: main
     tables:
       - name: combined_focus
-        description: Unified FOCUS 1.0 billing records
+        description: Unified AWS and Azure FOCUS 1.0 billing records
+
+      - name: application_usage
+        description: Daily application usage with premium and free user counts
 
 models:
   - name: stg_combined_focus
@@ -29,5 +33,61 @@ models:
           - not_null
 
       - name: ChargePeriodStart
+        data_tests:
+          - not_null
+
+  - name: stg_application_usage
+    description: Daily application usage with premium and free user counts
+    columns:
+      - name: UsageDate
+        data_tests:
+          - not_null
+          - unique
+
+      - name: DailyActiveUsers
+        data_tests:
+          - not_null
+
+      - name: PremiumUsers
+        data_tests:
+          - not_null
+
+      - name: FreeUsers
+        data_tests:
+          - not_null
+
+      - name: APIRequests
+        data_tests:
+          - not_null
+
+  - name: fct_daily_unit_economics
+    description: Daily cloud cost allocation and unit economics by user segment
+    columns:
+      - name: UsageDate
+        data_tests:
+          - not_null
+          - unique
+
+      - name: TotalCloudCost
+        data_tests:
+          - not_null
+
+      - name: PremiumAllocatedCost
+        data_tests:
+          - not_null
+
+      - name: FreeAllocatedCost
+        data_tests:
+          - not_null
+
+      - name: CostPerPremiumUser
+        data_tests:
+          - not_null
+
+      - name: CostPerFreeUser
+        data_tests:
+          - not_null
+
+      - name: CostPerAPIRequest
         data_tests:
           - not_null

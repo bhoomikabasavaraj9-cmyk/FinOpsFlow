@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 import pandas as pd
@@ -35,6 +36,15 @@ def generate_usage_data():
             20500, 21000, 20800, 21500, 22000
         ]
     })
+
+    # Assume 30% of active users are premium users.
+    usage["PremiumUsers"] = (
+        usage["DailyActiveUsers"] * 0.30
+    ).round().astype("int64")
+
+    usage["FreeUsers"] = (
+        usage["DailyActiveUsers"] - usage["PremiumUsers"]
+    )
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     usage.to_parquet(OUTPUT_PATH, index=False)

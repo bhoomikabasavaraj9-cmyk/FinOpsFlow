@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 import duckdb
@@ -10,7 +11,7 @@ OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "cost_anomalies.parquet"
 
 
 def detect_cost_anomalies():
-    """Detect unusually high daily AWS cloud spending."""
+    """Detect unusual daily AWS spending using Median and MAD."""
 
     con = duckdb.connect(str(DATABASE_PATH), read_only=True)
 
@@ -30,12 +31,22 @@ def detect_cost_anomalies():
     finally:
         con.close()
 
-    average_cost = df["DailyCloudCost"].mean()
-    std_cost = df["DailyCloudCost"].std()
+    if df.empty:
+        raise ValueError("No AWS billing records found.")
 
-    threshold = average_cost + (2 * std_cost)
+    median_cost = df["DailyCloudCost"].median()
 
-    df["AverageCost"] = round(average_cost, 2)
+    absolute_deviations = (
+        df["DailyCloudCost"] - median_cost
+    ).abs()
+
+    mad = absolute_deviations.median()
+
+    # Robust anomaly threshold using Median Absolute Deviation
+    threshold = median_cost + (3 * 1.4826 * mad)
+
+    df["MedianCost"] = round(median_cost, 2)
+    df["MAD"] = round(mad, 2)
     df["AnomalyThreshold"] = round(threshold, 2)
 
     df["IsAnomaly"] = df["DailyCloudCost"] > threshold
@@ -45,8 +56,9 @@ def detect_cost_anomalies():
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     anomalies.to_parquet(OUTPUT_PATH, index=False)
 
-    print("\nCLOUD COST ANOMALY DETECTION")
-    print(f"Average daily cost: ${average_cost:.2f}")
+    print("\nROBUST CLOUD COST ANOMALY DETECTION")
+    print(f"Median daily cost: ${median_cost:.2f}")
+    print(f"Median absolute deviation: ${mad:.2f}")
     print(f"Anomaly threshold: ${threshold:.2f}")
     print(f"Anomalies detected: {len(anomalies)}")
 
