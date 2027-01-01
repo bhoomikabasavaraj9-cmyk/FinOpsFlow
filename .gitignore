@@ -222,3 +222,14 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 data/raw/azure_billing.csv
+
+# Generated local analytics and test outputs
+data/processed/application_usage.parquet
+data/processed/cost_anomalies.parquet
+data/processed/finops.db
+data/processed/invalid_test.parquet
+data/processed/sample_billing.parquet
+data/processed/service_cost_allocation.parquet
+data/processed/service_unit_economics.parquet
+data/processed/unit_economics.parquet
+data/raw/invalid_test.csv
