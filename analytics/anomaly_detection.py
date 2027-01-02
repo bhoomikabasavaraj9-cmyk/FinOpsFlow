@@ -3,6 +3,7 @@ from pathlib import Path
 
 import duckdb
 import pandas as pd
+from sklearn.ensemble import IsolationForest
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -11,7 +12,7 @@ OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "cost_anomalies.parquet"
 
 
 def detect_cost_anomalies():
-    """Detect unusual daily AWS spending using Median and MAD."""
+    """Detect unusual daily AWS spending using MAD and Isolation Forest."""
 
     con = duckdb.connect(str(DATABASE_PATH), read_only=True)
 
@@ -34,6 +35,10 @@ def detect_cost_anomalies():
     if df.empty:
         raise ValueError("No AWS billing records found.")
 
+    if len(df) < 10:
+        raise ValueError("At least 10 daily records are required.")
+
+    # Method 1: Median Absolute Deviation (MAD)
     median_cost = df["DailyCloudCost"].median()
 
     absolute_deviations = (
@@ -42,25 +47,55 @@ def detect_cost_anomalies():
 
     mad = absolute_deviations.median()
 
-    # Robust anomaly threshold using Median Absolute Deviation
     threshold = median_cost + (3 * 1.4826 * mad)
 
     df["MedianCost"] = round(median_cost, 2)
     df["MAD"] = round(mad, 2)
     df["AnomalyThreshold"] = round(threshold, 2)
 
-    df["IsAnomaly"] = df["DailyCloudCost"] > threshold
+    df["IsAnomalyMAD"] = df["DailyCloudCost"] > threshold
+
+    # Method 2: Isolation Forest
+    model = IsolationForest(
+        n_estimators=100,
+        contamination=0.05,
+        random_state=42
+    )
+
+    predictions = model.fit_predict(
+        df[["DailyCloudCost"]]
+    )
+
+    df["IsAnomalyIsolationForest"] = predictions == -1
+
+    # Combined anomaly result
+    df["IsAnomaly"] = (
+        df["IsAnomalyMAD"]
+        | df["IsAnomalyIsolationForest"]
+    )
 
     anomalies = df[df["IsAnomaly"]].copy()
 
+    # Save results
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     anomalies.to_parquet(OUTPUT_PATH, index=False)
 
-    print("\nROBUST CLOUD COST ANOMALY DETECTION")
+    # Display results
+    print("\nCLOUD COST ANOMALY DETECTION")
+    print("-" * 45)
+
+    print(f"Total billing days: {len(df)}")
     print(f"Median daily cost: ${median_cost:.2f}")
-    print(f"Median absolute deviation: ${mad:.2f}")
-    print(f"Anomaly threshold: ${threshold:.2f}")
-    print(f"Anomalies detected: {len(anomalies)}")
+    print(f"MAD: ${mad:.2f}")
+    print(f"MAD threshold: ${threshold:.2f}")
+
+    print("\nANOMALY COMPARISON")
+    print(f"MAD anomalies: {df['IsAnomalyMAD'].sum()}")
+    print(
+        "Isolation Forest anomalies: "
+        f"{df['IsAnomalyIsolationForest'].sum()}"
+    )
+    print(f"Combined anomalies: {len(anomalies)}")
 
     if not anomalies.empty:
         print("\nDETECTED ANOMALIES")
